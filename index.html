@@ -201,8 +201,7 @@
       transition: background .07s;
     }
 
-    .key.white.pressed,
-    .key.white:active {
+    .key.white.pressed {
       background: #ffe0b2;
     }
 
@@ -218,8 +217,7 @@
       transition: background .07s;
     }
 
-    .key.black.pressed,
-    .key.black:active {
+    .key.black.pressed {
       background: linear-gradient(180deg, #555 0%, #333 100%);
     }
 
@@ -678,7 +676,7 @@
       const nd = ALL.find(x => x.n === nn);
       if (nd) onNote(nd);
     });
-    function endSlide() { sliding = false; slideNote = null; }
+    function endSlide() { sliding = false; slideNote = null; lightTimer = setTimeout(() => lightKey(null), 300); }
     window.addEventListener('pointerup', endSlide);
     window.addEventListener('pointercancel', endSlide);
 
@@ -711,16 +709,22 @@
     })();
 
     // ── 건반 클릭 ──
+    let lightTimer = null;
+    function lightKey(note) {   // 불은 항상 한 건반에만
+      clearTimeout(lightTimer);
+      document.querySelectorAll('.key.pressed').forEach(e => e.classList.remove('pressed'));
+      const el = note && document.querySelector(`.key[data-note="${note}"]`);
+      if (el) el.classList.add('pressed');
+    }
+
     async function onNote(nd) {
+      lightKey(nd.n);
       stopRecorder();
       await play(nd.f);
       showFingering('img-german', 'G', nd.n);
       showFingering('img-baroque', 'B', nd.n);
       const scoreNd = ALL.find(x => x.acc === nd.acc && x.o === nd.o - 1 && Math.abs(x.f * 2 - nd.f) < 1.0) || nd;
       drawScore(scoreNd);
-      document.querySelectorAll('.key.pressed').forEach(e => e.classList.remove('pressed'));
-      const el = document.querySelector(`.key[data-note="${nd.n}"]`);
-      if (el) { el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 300); }
     }
 
     // ── 운지법 이미지 표시 ──
